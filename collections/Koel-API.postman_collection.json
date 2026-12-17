@@ -768,7 +768,7 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}api/interaction/play",
+              "raw": "{{baseURL}}/api/interaction/play",
               "host": [
                 "{{baseURL}}api"
               ],
@@ -1577,7 +1577,7 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}}/api/interaction/play",
+              "raw": "{{baseURL}}/api/interaction/play",
               "host": [
                 "{{baseURL}}}"
               ],

@@ -158,7 +158,7 @@
                   "",
                   "// Teardown: Reset song to unliked state",
                   "pm.sendRequest({",
-                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -794,7 +794,7 @@
                   "",
                   "// Teardown: Reset all songs to unliked state",
                   "pm.sendRequest({",
-                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -1774,23 +1774,23 @@
     },
     {
       "key": "songId1",
-      "value": ""
+      "value": "da98f9eb65971e2d76d9ec3640bab317"
     },
     {
       "key": "songId2",
-      "value": ""
+      "value": "2c51d96b101db143f4d55151101f5b3c"
     },
     {
       "key": "songId3",
-      "value": ""
+      "value": "f09ec23a3cc6b9e5ee419f2ae86a10e9"
     },
     {
       "key": "songId4",
-      "value": ""
+      "value": "e5e1966c8d77a319d35babbec96296df"
     },
     {
       "key": "invalidSongId",
-      "value": ""
+      "value": "dd98f9eb65971e2d76d9ec3640bab318"
     }
   ]
 }
