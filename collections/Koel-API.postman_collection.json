@@ -770,10 +770,10 @@
             "url": {
               "raw": "{{baseURL}}/api/interaction/play",
               "host": [
-                "{{baseURL}}api"
+                "{{baseURL}}"
               ],
               "path": [
-                "interaction",
+                "api", "interaction",
                 "play"
               ]
             }
@@ -1579,7 +1579,7 @@
             "url": {
               "raw": "{{baseURL}}/api/interaction/play",
               "host": [
-                "{{baseURL}}}"
+                "{{baseURL}}"
               ],
               "path": [
                 "api",
