@@ -1,0 +1,1795 @@
+{
+  "info": {
+    "_postman_id": "8df59652-7f11-4e12-9ef6-aefcac048265",
+    "name": "Sprint12-Like-Unlike-Songs.postman_collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49643783",
+    "_collection_link": "https://go.postman.co/collection/49643783-8df59652-7f11-4e12-9ef6-aefcac048265?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Authenticate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Authentication successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(response.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set(\"authToken\", response.token);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/me",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Like or Unlike a Song",
+      "item": [
+        {
+          "name": "Like Song",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "const songId = pm.collectionVariables.get(\"songId1\");",
+                  "",
+                  "// Verify 200 OK",
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Verify correct song ID is returned",
+                  "pm.test(\"Correct song ID is returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.song_id).to.eql(songId);",
+                  "});",
+                  "",
+                  "// Verify song is liked",
+                  "pm.test(\"Song liked is true\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.liked).to.eql(true);",
+                  "});",
+                  "",
+                  "// Verify play_count is a valid number",
+                  "pm.test(\"Play count is a valid number\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.play_count).to.be.a(\"number\");",
+                  "    pm.expect(response.play_count).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "// Verify documented response structure",
+                  "pm.test(\"Response is an array as documented\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// Verify song data is returned",
+                  "pm.test(\"Song object is returned\", function() {",
+                  "    const response = pm.response.json();",
+                  "    const interaction = Array.isArray(response) ? response[0] : response;",
+                  "    pm.expect(interaction.song).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "//Verify artist and album data",
+                  "pm.test(\"Artist object is returned\", function(){",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.nested.property(\"song.artist\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Album object is returned\", function(){",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.nested.property(\"song.album\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "//Verify current user data",
+                  "pm.test(\"user object is returned\", function(){",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "//Verify sensitive information is maked",
+                  "pm.test(\"Last.fm session key is hidden\", function(){",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.nested.property(",
+                  "        \"user.preferences.lastfm_session_key\",",
+                  "        \"hidden\"",
+                  "    );",
+                  "});",
+                  "",
+                  "// Teardown: Reset song to unliked state",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: [songId]",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"Cleanup successful\", function () {",
+                  "        pm.expect(err).to.not.exist;",
+                  "        pm.expect(res.code).to.eql(204);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const songId = pm.collectionVariables.get(\"songId1\");",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: [songId]",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    if (err) {",
+                  "        throw new Error(\"Test setup failed: \" + err);",
+                  "    }",
+                  "",
+                  "    console.log(\"Setup status:\", res.code);",
+                  "",
+                  "    if (res.code !== 204) {",
+                  "        throw new Error(\"Failed to establish starting state\");",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"{{songId1}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Song",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const songId = pm.collectionVariables.get(\"songId1\");",
+                  "",
+                  "function getInteraction() {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    return Array.isArray(response)",
+                  "        ? response[0]",
+                  "        : response;",
+                  "}",
+                  "",
+                  "// Verify 200 OK",
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Verify correct song ID is returned",
+                  "pm.test(\"Correct song ID is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.song_id).to.eql(songId);",
+                  "});",
+                  "",
+                  "// Verify song is unliked",
+                  "pm.test(\"Song liked is false\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.liked).to.eql(false);",
+                  "});",
+                  "",
+                  "// Verify play_count is a valid number",
+                  "pm.test(\"Play count is a valid number\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.play_count).to.be.a(\"number\");",
+                  "    pm.expect(interaction.play_count).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "// Verify documented response structure",
+                  "pm.test(\"Response is an array as documented\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// Verify song data is returned",
+                  "pm.test(\"Song object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.song).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify artist data is returned",
+                  "pm.test(\"Artist object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(\"song.artist\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify album data is returned",
+                  "pm.test(\"Album object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(\"song.album\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify current user data is returned",
+                  "pm.test(\"User object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify sensitive session key is hidden",
+                  "pm.test(\"Last.fm session key is hidden\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(",
+                  "        \"user.preferences.lastfm_session_key\", \"hidden\"",
+                  "    );",
+                  "});",
+                  "",
+                  "// Teardown: Reset song to unliked state",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: [songId]",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"Cleanup successful\", function () {",
+                  "        pm.expect(err).to.not.exist;",
+                  "        pm.expect(res.code).to.eql(204);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const songId = pm.collectionVariables.get(\"songId1\");",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: [songId]",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    if (err) {",
+                  "        throw new Error(\"Test setup failed: \" + err);",
+                  "    }",
+                  "",
+                  "    console.log(\"Setup status:\", res.code);",
+                  "",
+                  "    if (res.code !== 200) {",
+                  "        throw new Error(\"Failed to establish starting state\");",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"{{songId1}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Song with Missing Song ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Song ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verify 404 Not Found\npm.test(\"Status code is 404 Not Found\", function () {\n    pm.response.to.have.status(404);\n});\n\n// Verify error message\npm.test(\"Error message: Requested song doesn’t exist\", function () {\n    const response = pm.response.json();\n    pm.expect(response.message).to.eql(\"Requested song doesn’t exist\");\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"da98f9eb65971e2d76d9ec3640bab318\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 401 Unauthorized",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// Verify request was rejected",
+                  "pm.test(\"Invalid token is rejected\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalidToken",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"{{songId1}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 405 Method Not Allowed",
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "// Verify request method was rejected",
+                  "pm.test(\"Invalid HTTP method is rejected\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(405);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"{{songId1}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Song with No Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify unauthenticated request is redirected",
+                  "pm.test(\"Status code is 302 Found\", function () {",
+                  "    pm.response.to.have.status(302);",
+                  "});",
+                  "",
+                  "// Verify redirect location",
+                  "pm.test(\"Redirect location is correct\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Location\"))",
+                  "        .to.eql(pm.environment.get(\"baseURL\"));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {}
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"song\": \"{{songId1}}\"}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Like multiple songs",
+      "item": [
+        {
+          "name": "Like multiple songs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const requestedSongs = JSON.parse(",
+                  "    pm.variables.replaceIn(pm.request.body.raw)",
+                  ").songs;",
+                  "",
+                  "// Helper function to retrieve a specific song",
+                  "function getSong(songId) {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "",
+                  "    const song = response.find(item => item.song_id === songId);",
+                  "    pm.expect(song).to.exist;",
+                  "",
+                  "    return song;",
+                  "}",
+                  "",
+                  "// Verify 200 OK",
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Verify response is an array",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// Verify correct number of songs returned",
+                  "pm.test(\"Correct number of songs returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "    pm.expect(response.length).to.eql(requestedSongs.length);",
+                  "});",
+                  "",
+                  "// Verify all requested song IDs are returned",
+                  "pm.test(\"All requested song IDs are returned\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "",
+                  "    const returnedIds = response.map(song => song.song_id);",
+                  "    pm.expect(returnedIds).to.have.members(requestedSongs);",
+                  "});",
+                  "",
+                  "// Validate each requested song",
+                  "requestedSongs.forEach(function (songId) {",
+                  "",
+                  "    // Verify song is liked",
+                  "    pm.test(\"Song liked is true: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song.liked).to.eql(true);",
+                  "    });",
+                  "",
+                  "    // Verify play_count",
+                  "    pm.test(\"Valid play count: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song.play_count).to.be.a(\"number\");",
+                  "        pm.expect(song.play_count).to.be.at.least(0);",
+                  "    });",
+                  "",
+                  "    // Verify song object",
+                  "    pm.test(\"Song object is returned: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song.song).to.be.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify nested song ID",
+                  "    pm.test(\"Nested song ID matches: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song.song.id).to.eql(songId);",
+                  "    });",
+                  "",
+                  "    // Verify artist object",
+                  "    pm.test(\"Artist object is returned: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song).to.have.nested.property(\"song.artist\")",
+                  "            .that.is.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify album object",
+                  "    pm.test(\"Album object is returned: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song).to.have.nested.property(\"song.album\")",
+                  "            .that.is.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify user object",
+                  "    pm.test(\"User object is returned: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song.user).to.be.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify sensitive information is masked",
+                  "    pm.test(\"Last.fm session key is hidden: \" + songId, function () {",
+                  "        const song = getSong(songId);",
+                  "        pm.expect(song).to.have.nested.property(",
+                  "            \"user.preferences.lastfm_session_key\",",
+                  "            \"hidden\"",
+                  "        );",
+                  "    });",
+                  "});",
+                  "",
+                  "// Teardown: Reset all songs to unliked state",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: requestedSongs",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"Cleanup successful\", function () {",
+                  "        pm.expect(err).to.not.exist;",
+                  "        pm.expect(res.code).to.eql(204);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const songIds = JSON.parse(pm.request.body.raw).songs;",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: songIds",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    if (err) {",
+                  "        throw new Error(\"Test setup failed: \" + err);",
+                  "    }",
+                  "",
+                  "    console.log(\"Setup status:\", res.code);",
+                  "",
+                  "    if (res.code !== 204) {",
+                  "        throw new Error(\"Failed to establish starting state\");",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Songs with No Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 302 Found\", function () {",
+                  "    pm.response.to.have.status(302);",
+                  "});",
+                  "",
+                  "pm.test(\"Redirect location is correct\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Location\"))",
+                  "    .to.eql(pm.environment.get(\"baseURL\"));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "packages": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Songs with Missing Songs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Songs with Empty Array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"songs\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Songs with Invalid Song ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 404 Not Found",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// Verify error message",
+                  "pm.test(\"Error message: Requested song doesn’t exist\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"Requested song doesn’t exist\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{invalidSongId}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Songs with Invalid Method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 405 Method Not Allowed",
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function(){",
+                  "    pm.response.to.have.status(405)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Multiple Song with Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 401 Unauthorized",
+                  "pm.test(\"Status code is 401 Unauthorized\", function(){",
+                  "    pm.response.to.have.status(401);",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalidToken",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/like",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "like"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Unlike Multiple Songs",
+      "item": [
+        {
+          "name": "Unlike Multiple Songs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const requestedSongs = JSON.parse(",
+                  "    pm.variables.replaceIn(pm.request.body.raw)",
+                  ").songs;",
+                  "",
+                  "let response = null;",
+                  "",
+                  "// Attempt to parse the response",
+                  "try {",
+                  "    response = pm.response.json();",
+                  "} catch (err) {",
+                  "    console.log(\"Response does not contain valid JSON\");",
+                  "}",
+                  "",
+                  "// Verify expected status code",
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Verify response is a JSON array",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// Verify correct number of songs returned",
+                  "pm.test(\"Correct number of songs returned\", function () {",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "    pm.expect(response.length).to.eql(requestedSongs.length);",
+                  "});",
+                  "",
+                  "// Verify all requested song IDs are returned",
+                  "pm.test(\"All requested song IDs are returned\", function () {",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "",
+                  "    const returnedIds = response.map(song => song.song_id);",
+                  "    pm.expect(returnedIds).to.have.members(requestedSongs);",
+                  "});",
+                  "",
+                  "// Validate each requested song",
+                  "requestedSongs.forEach(function (songId) {",
+                  "",
+                  "    const song = Array.isArray(response)",
+                  "        ? response.find(item => item.song_id === songId)",
+                  "        : undefined;",
+                  "",
+                  "    // Verify song is unliked",
+                  "    pm.test(\"Song liked is false: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song.liked).to.eql(false);",
+                  "    });",
+                  "",
+                  "    // Verify play count",
+                  "    pm.test(\"Valid play count: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song.play_count).to.be.a(\"number\");",
+                  "        pm.expect(song.play_count).to.be.at.least(0);",
+                  "    });",
+                  "",
+                  "    // Verify song object",
+                  "    pm.test(\"Song object is returned: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song.song).to.be.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify nested song ID",
+                  "    pm.test(\"Nested song ID matches: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song).to.have.nested.property(",
+                  "            \"song.id\", songId",
+                  "        );",
+                  "    });",
+                  "",
+                  "    // Verify artist object",
+                  "    pm.test(\"Artist object is returned: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song).to.have.nested.property(\"song.artist\")",
+                  "            .that.is.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify album object",
+                  "    pm.test(\"Album object is returned: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song).to.have.nested.property(\"song.album\")",
+                  "            .that.is.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify user object",
+                  "    pm.test(\"User object is returned: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song.user).to.be.an(\"object\");",
+                  "    });",
+                  "",
+                  "    // Verify sensitive information is masked",
+                  "    pm.test(\"Last.fm session key is hidden: \" + songId, function () {",
+                  "        pm.expect(song).to.exist;",
+                  "        pm.expect(song).to.have.nested.property(",
+                  "            \"user.preferences.lastfm_session_key\",",
+                  "            \"hidden\"",
+                  "        );",
+                  "    });",
+                  "});",
+                  "",
+                  "// Teardown: Ensure all songs are unliked",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: requestedSongs",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"Cleanup successful\", function () {",
+                  "        pm.expect(err).to.not.exist;",
+                  "        pm.expect(res.code).to.eql(204);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const songIds = JSON.parse(",
+                  "    pm.variables.replaceIn(pm.request.body.raw)",
+                  ").songs;",
+                  "",
+                  "// Setup: Ensure all songs are liked",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
+                  "    method: \"POST\",",
+                  "    header: {",
+                  "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"Accept\": \"application/json\"",
+                  "    },",
+                  "    body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "            songs: songIds",
+                  "        })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    if (err) {",
+                  "        throw new Error(\"Test setup failed: \" + err);",
+                  "    }",
+                  "",
+                  "    console.log(\"Setup status:\", res.code);",
+                  "",
+                  "    if (res.code !== 200) {",
+                  "        throw new Error(\"Failed to establish starting state\");",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with No Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 302 Found\", function () {",
+                  "    pm.response.to.have.status(302);",
+                  "});",
+                  "",
+                  "pm.test(\"Redirect location is correct\", function () {",
+                  "   pm.expect(pm.response.headers.get(\"Location\"))",
+                  "    .to.eql(pm.environment.get(\"baseURL\"));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with Missing Songs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with Empty Array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"songs\":[]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with Invalid Song ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 404 Not Found",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// Verify error message",
+                  "pm.test(\"Error message: Requested song doesn’t exist\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.eql(\"Requested song doesn’t exist\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{invalidSongId}}\",\"{{songId4}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with Invalid Method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 405 Method Not Allowed",
+                  "pm.test(\"Status code is 405 Method Not Allowed\", function(){",
+                  "    pm.response.to.have.status(405)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Multiple Songs with Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verify 401 Unauthorized",
+                  "pm.test(\"Status code is 401 Unauthorized\", function(){",
+                  "    pm.response.to.have.status(401);",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalidToken",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"songs\": [\"{{songId2}}\", \"{{songId3}}\",\"{{songId4}}\"]}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/interaction/batch/unlike",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "interaction",
+                "batch",
+                "unlike"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "pm.request.headers.upsert({",
+          "    key: \"Accept\",",
+          "    value: \"application/json\"",
+          "});"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "authToken",
+      "value": ""
+    },
+    {
+      "key": "songId1",
+      "value": "da98f9eb65971e2d76d9ec3640bab317"
+    },
+    {
+      "key": "songId2",
+      "value": "2c51d96b101db143f4d55151101f5b3c"
+    },
+    {
+      "key": "songId3",
+      "value": "f09ec23a3cc6b9e5ee419f2ae86a10e9"
+    },
+    {
+      "key": "songId4",
+      "value": "e5e1966c8d77a319d35babbec96296df"
+    },
+    {
+      "key": "invalidSongId",
+      "value": "dd98f9eb65971e2d76d9ec3640bab318"
+    }
+  ]
+}

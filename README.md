@@ -1,100 +1,105 @@
-# Koel API Automation Testing
+## Latest Jenkins Execution Results
 
-API test automation project for the [Koel](https://koel.dev/) music streaming application, built with **Postman**, **JavaScript assertions**, **Newman**, and **Jenkins**. The collection tests song information, play-count interactions, and recently played songs, including positive, negative, and authorization scenarios.
+**Date:** December 17, 2026  
+**Branch:** `feature/add-new-api-tests`  
+**Commit:** `89dfdc5`  
+**Build Status:** UNSTABLE
 
-## Tech Stack
+Both Postman collections were successfully executed through Jenkins using Newman. Authentication succeeded, all requests executed without request-level errors, and JUnit reports were successfully generated.
 
-- **Postman** — API requests, environments, and automated assertions
-- **JavaScript** — response validation and collection variables
-- **Newman** — command-line execution of the Postman collection
-- **Jenkins** — CI pipeline that checks out the repository and executes Newman
-- **Node.js / npm** — Newman installation and runtime
-- **JUnit XML** — test result reporting in Jenkins
-- **Git / GitHub** — source control and project hosting
+| Metric | Sprint 8 | Sprint 12 |
+|---|---:|---:|
+| Requests executed | 39 | 30 |
+| Request execution errors | 0 | 0 |
+| Test script execution errors | 0 | 0 |
+| Pre-request script execution errors | 0 | 0 |
+| Total assertions | 99 | 107 |
+| Passed assertions | 86 | 44 |
+| Failed assertions | 13 | 63 |
+| Assertion pass rate | 86.9% | 41.1% |
+| Execution duration | 4.1s | 4.1s |
+| Average response time | 81ms | 109ms |
 
-## Test Coverage
+## Sprint 12 — Reviewer Feedback and Configuration Improvements
 
-| Area | Examples of scenarios |
-| --- | --- |
-| Authentication | Obtain authorization and validate the returned token |
-| Song information | Retrieve song metadata, invalid song IDs, missing IDs, unsupported HTTP methods, missing/invalid tokens |
-| Play count | Verify increments across plays, response fields, missing/nonexistent song IDs, unsupported methods, missing/invalid tokens |
-| Recently played songs | Verify list structure and IDs, counts of 0, 1, 5, and 100, invalid counts, unsupported methods, missing/invalid tokens |
+The following updates were made following the second round of code review:
 
-The tests use dynamic values where appropriate, including saving a played song ID and comparing the recently played list against a previously recorded count rather than hard-coding the total.
+- Replaced hardcoded base URLs in setup and cleanup scripts with the `baseURL` environment variable.
+- Parameterized redirect location assertions using the `baseURL` environment variable.
+- Updated song ID references to use collection variables.
+- Restored non-sensitive collection variable values in the exported JSON due to Postman export limitations.
+- Moved the collection-level `Accept: application/json` header configuration from the post-response script to the pre-request script.
+- Removed remaining malformed manual authorization headers.
+- Retained runtime authentication token generation and Jenkins credential management.
 
-## Repository Structure
+### Post-Correction Validation
 
-```text
-Koel-API-Automation/
-├── collections/
-│   └── Koel-API.postman_collection.json
-├── environments/
-│   └── QA.postman_environment.json
-├── Jenkinsfile
-└── README.md
-```
+Following these configuration improvements, both collections were rerun through Jenkins.
 
-## Run the Tests Locally
+The Sprint 12 assertion pass rate remained unchanged. However, invalid single and batch like song ID requests now return a parseable error message of `Server Error` instead of the previously observed HTML responses.
 
-**Prerequisites:** Node.js/npm and Newman, plus any valid credentials or configuration required by the test environment.
+The HTTP 500 responses persist, indicating potential backend error-handling defects rather than solely response-formatting issues.
 
-Install Newman:
+Authentication redirects, missing response properties, and empty batch unlike responses also persist.
 
-```bash
-npm install -g newman
-```
+## Sprint 12 — Known API and Documentation Discrepancies
 
-Run the collection:
+The remaining assertion failures primarily reflect differences between expected API behavior and actual responses observed in the QA environment.
 
-```bash
-newman run collections/Koel-API.postman_collection.json \
-  -e environments/QA.postman_environment.json \
-  --env-var "baseUrl=https://qa.koel.app" \
-  --env-var "baseURL=https://qa.koel.app" \
-  --ignore-redirects \
-  -r cli,junit \
-  --reporter-junit-export newman-results.xml
-```
+| Scenario | Expected Result | Actual Result |
+|---|---|---|
+| Single Like/Unlike Song | Array containing interaction, song, and user data | Object containing song_id, liked, and play_count |
+| Like Multiple Songs | Song, artist, album, and user data | Artist, album, and user data missing |
+| Unlike Multiple Songs | 200 OK with JSON response | 204 No Content |
+| Missing single song ID | 422 Unprocessable Entity | 500 Internal Server Error |
+| Invalid single song ID | 404 Not Found | 500 Internal Server Error |
+| Like Multiple Songs with invalid ID | 404 Not Found | 500 Internal Server Error |
+| Unlike Multiple Songs with invalid ID | 404 Not Found | 204 No Content |
+| Invalid authentication token | 401 Unauthorized | 302 Found |
+| Missing authentication token | 401 Unauthorized, pending contract confirmation | 302 Found |
+| Invalid song ID error message | Requested song doesn't exist | Server Error for single and batch like requests |
 
-The `--ignore-redirects` option preserves redirect status codes for assertions that validate unexpected redirects. Avoid committing real tokens, passwords, or other secrets to the repository.
+### Sprint 12 Failure Breakdown
 
-## Jenkins CI Pipeline
+| Scenario | Failed Assertions |
+|---|---:|
+| Single Like/Unlike response structure | 12 |
+| Batch Like response structure | 12 |
+| Batch Unlike status and response structure | 28 |
+| Missing song ID | 1 |
+| Invalid song IDs and error responses | 6 |
+| Invalid authentication tokens | 4 |
+| **Total** | **63** |
 
-The repository includes a declarative `Jenkinsfile` that:
+Multiple assertions can fail because of a single underlying response discrepancy. The 63 failed assertions do not represent 63 independent defects.
 
-1. Checks out the repository from GitHub.
-2. Uses a Node.js installation configured in Jenkins as `NodeJS`.
-3. Installs Newman using npm.
-4. Runs the Postman collection against the QA environment.
-5. Publishes the generated JUnit XML results in Jenkins, even when assertions fail.
+The expected response assertions have been retained to preserve visibility into potential API defects and documentation inconsistencies.
 
-To configure a Jenkins Pipeline job, choose **Pipeline script from SCM**, select **Git**, use this repository's HTTPS URL, set the branch to `*/main`, and set the script path to `Jenkinsfile`. The Jenkins **NodeJS** plugin and a Node.js tool installation named `NodeJS` are required for the current pipeline.
+The three no-token scenarios currently assert the observed HTTP 302 redirect behavior and therefore do not contribute to the failed assertion count.
 
-## Latest Observed Execution
+The batch unlike endpoint's response contract requires clarification. Its actual state change has not been independently verified. Missing user data also prevents verification of Last.fm session key masking; this does not establish that sensitive data is exposed.
 
-The Jenkins console log from **October 13, 2026** reported:
+### Successfully Validated Behavior
 
-| Metric | Result |
-| --- | ---: |
-| Requests executed | 39 |
-| Request execution failures | 0 |
-| Assertions | 99 |
-| Assertions passed | 83 |
-| Assertions failed | 16 |
-| Collection runtime | 3.9 seconds |
+- Successful authentication and token retrieval.
+- Single-song like and unlike state transitions.
+- Batch-like responses containing the requested song IDs.
+- Correct liked status for songs returned by the batch-like endpoint.
+- Rejection of unsupported HTTP methods.
+- Batch validation for missing and empty song arrays.
+- Redirect behavior for unauthenticated requests.
+- Parameterized redirect location assertions.
+- Successful setup and cleanup response statuses.
+- Successful execution of both collections through Jenkins.
+- Successful generation of JUnit test reports.
 
-**CI status:** The build completed the Newman execution and recorded JUnit results, but Jenkins marked the build **FAILURE** because Newman returned a nonzero exit code for failing assertions. This indicates that the automation pipeline ran; it does **not** mean all API behavior passed validation.
+### Remaining Limitations
 
-Examples of observed mismatches that require investigation against the API contract:
+- HTTP 500 responses persist for missing and invalid song IDs after correcting the Accept header configuration.
+- Authentication requests with missing or invalid tokens continue to return HTTP 302 instead of the expected HTTP 401.
+- The outgoing Accept header has been configured in the collection-level pre-request script but has not been independently verified through request-level logging.
+- Batch unlike responses contain no JSON body, preventing response structure validation.
+- API and documentation discrepancies require confirmation against the intended API contract.
+- Postman collection exports require manual restoration of non-sensitive song ID variable values under the current account configuration.
 
-- Requests without authorization returned `200 OK` in several scenarios where the tests expected `401 Unauthorized`.
-- Requests with invalid tokens returned `302 Found` rather than the expected `401 Unauthorized`.
-- A play request with a nonexistent song ID returned `500 Internal Server Error` rather than the expected `404 Not Found`.
-- Some invalid-input requests returned redirects or HTML responses instead of the expected validation errors.
-
-These are **potential defects or specification mismatches**, not confirmed product bugs until expected behavior is verified against requirements.
-
-## Project Focus
-
-This project demonstrates API functional testing, negative and boundary testing, authorization checks, dynamic assertions, CI integration, and test-result reporting. It also documents failures transparently instead of masking them to force a green build.
+Previously committed credentials have been removed from the current configuration and the password has been rotated. Historical Git credential exposure still requires coordinated remediation.

@@ -1,0 +1,17 @@
+# macOS system files
+.DS_Store
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+
+# Node.js dependencies
+node_modules/
+
+# Newman test reports
+newman-*-results.xml
+newman-results.xml
+
+# Local environment secrets
+.env
+.env.local
