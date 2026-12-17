@@ -750,6 +750,7 @@
                 "interaction",
                 "play"
               ]
+            }
             },
           "response": []
         },
@@ -1556,6 +1557,7 @@
                 "interaction",
                 "play"
               ]
+            }
             },
           "response": []
         }
