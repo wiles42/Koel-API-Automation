@@ -741,16 +741,16 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}api/interaction/play",
+              "raw": "{{baseURL}}/api/interaction/play",
               "host": [
-                "{{baseURL}}api"
+                "{{baseURL}}"
               ],
               "path": [
+                "api",
                 "interaction",
                 "play"
               ]
-            }
-          },
+            },
           "response": []
         },
         {
@@ -1547,17 +1547,16 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}}/api/interaction/play",
+              "raw": "{{baseURL}}/api/interaction/play",
               "host": [
-                "{{baseURL}}}"
+                "{{baseURL}}"
               ],
               "path": [
                 "api",
                 "interaction",
                 "play"
               ]
-            }
-          },
+            },
           "response": []
         }
       ]
