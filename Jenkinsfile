@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -16,15 +15,22 @@ pipeline {
         stage('Run Original API Tests') {
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                    sh '''
-                        ./node_modules/.bin/newman run collections/Koel-API.postman_collection.json \
-                        -e environments/QA.postman_environment.json \
-                        --env-var "baseUrl=https://qa.koel.app" \
-                        --env-var "baseURL=https://qa.koel.app" \
-                        --ignore-redirects \
-                        -r cli,junit \
-                        --reporter-junit-export newman-original-results.xml
-                    '''
+                    withCredentials([usernamePassword(
+                        credentialsId: 'koel-credentials',
+                        usernameVariable: 'KOEL_EMAIL',
+                        passwordVariable: 'KOEL_PASSWORD'
+                    )]) {
+                        sh '''
+                            set +x
+                            ./node_modules/.bin/newman run collections/Koel-API.postman_collection.json \
+                            -e environments/QA.postman_environment.json \
+                            --env-var "email=$KOEL_EMAIL" \
+                            --env-var "password=$KOEL_PASSWORD" \
+                            --ignore-redirects \
+                            -r cli,junit \
+                            --reporter-junit-export newman-original-results.xml
+                        '''
+                    }
                 }
             }
         }
@@ -32,15 +38,22 @@ pipeline {
         stage('Run Sprint 12 API Tests') {
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                    sh '''
-                        ./node_modules/.bin/newman run collections/Sprint12-Like-Unlike-Songs.postman_collection.json \
-                        -e environments/QA.postman_environment.json \
-                        --env-var "baseUrl=https://qa.koel.app" \
-                        --env-var "baseURL=https://qa.koel.app" \
-                        --ignore-redirects \
-                        -r cli,junit \
-                        --reporter-junit-export newman-sprint12-results.xml
-                    '''
+                    withCredentials([usernamePassword(
+                        credentialsId: 'koel-credentials',
+                        usernameVariable: 'KOEL_EMAIL',
+                        passwordVariable: 'KOEL_PASSWORD'
+                    )]) {
+                        sh '''
+                            set +x
+                            ./node_modules/.bin/newman run collections/Sprint12-Like-Unlike-Songs.postman_collection.json \
+                            -e environments/QA.postman_environment.json \
+                            --env-var "email=$KOEL_EMAIL" \
+                            --env-var "password=$KOEL_PASSWORD" \
+                            --ignore-redirects \
+                            -r cli,junit \
+                            --reporter-junit-export newman-sprint12-results.xml
+                        '''
+                    }
                 }
             }
         }
