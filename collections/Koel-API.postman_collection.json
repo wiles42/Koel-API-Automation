@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "6a4648ba-f991-42cc-88d3-64d409a00d30",
-    "name": "OCT 13th Sprint 8 API",
+    "name": "Koel-API.postman_collection",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "49643783",
     "_collection_link": "https://go.postman.co/collection/49643783-6a4648ba-f991-42cc-88d3-64d409a00d30?source=collection_link"
@@ -485,6 +485,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -547,6 +550,30 @@
             }
           },
           "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
         }
       ]
     },
@@ -672,7 +699,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"song\":\"2c51d96b101db143f4d55151101f5b3c\"}\n",
+              "raw": "{\"song\":\"da98f9eb65971e2d76d9ec3640bab317\"}\n",
               "options": {
                 "raw": {
                   "language": "json"
@@ -741,17 +768,16 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}/api/interaction/play",
+              "raw": "{{baseURL}}api/interaction/play",
               "host": [
-                "{{baseURL}}"
+                "{{baseURL}}api"
               ],
               "path": [
-                "api",
                 "interaction",
                 "play"
               ]
             }
-            },
+          },
           "response": []
         },
         {
@@ -1467,6 +1493,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [],
             "body": {
@@ -1548,9 +1577,9 @@
               }
             },
             "url": {
-              "raw": "{{baseURL}}/api/interaction/play",
+              "raw": "{{baseURL}}}/api/interaction/play",
               "host": [
-                "{{baseURL}}"
+                "{{baseURL}}}"
               ],
               "path": [
                 "api",
@@ -1558,7 +1587,7 @@
                 "play"
               ]
             }
-            },
+          },
           "response": []
         }
       ]
@@ -1952,6 +1981,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {

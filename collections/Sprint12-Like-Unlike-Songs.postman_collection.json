@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "8df59652-7f11-4e12-9ef6-aefcac048265",
-    "name": "Sprint 12 Like and Unlike Songs",
+    "name": "Sprint12-Like-Unlike-Songs.postman_collection",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "49643783",
     "_collection_link": "https://go.postman.co/collection/49643783-8df59652-7f11-4e12-9ef6-aefcac048265?source=collection_link"
@@ -123,10 +123,11 @@
                   "    pm.expect(response).to.be.an(\"array\");",
                   "});",
                   "",
-                  "//Verify song data is returned",
-                  "pm.test(\"Song object is returned\", function(){",
+                  "// Verify song data is returned",
+                  "pm.test(\"Song object is returned\", function() {",
                   "    const response = pm.response.json();",
-                  "    pm.expect(response).to.be.an(\"object\");",
+                  "    const interaction = Array.isArray(response) ? response[0] : response;",
+                  "    pm.expect(interaction.song).to.be.an(\"object\");",
                   "});",
                   "",
                   "//Verify artist and album data",
@@ -157,7 +158,7 @@
                   "",
                   "// Teardown: Reset song to unliked state",
                   "pm.sendRequest({",
-                  "    url: \"https://qa.koel.app/api/interaction/batch/unlike\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -287,9 +288,47 @@
                   "    pm.expect(interaction.play_count).to.be.at.least(0);",
                   "});",
                   "",
+                  "// Verify documented response structure",
+                  "pm.test(\"Response is an array as documented\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// Verify song data is returned",
+                  "pm.test(\"Song object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.song).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify artist data is returned",
+                  "pm.test(\"Artist object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(\"song.artist\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify album data is returned",
+                  "pm.test(\"Album object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(\"song.album\").that.is.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify current user data is returned",
+                  "pm.test(\"User object is returned\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// Verify sensitive session key is hidden",
+                  "pm.test(\"Last.fm session key is hidden\", function () {",
+                  "    const interaction = getInteraction();",
+                  "    pm.expect(interaction).to.have.nested.property(",
+                  "        \"user.preferences.lastfm_session_key\", \"hidden\"",
+                  "    );",
+                  "});",
+                  "",
                   "// Teardown: Reset song to unliked state",
                   "pm.sendRequest({",
-                  "    url: \"https://qa.koel.app/api/interaction/batch/unlike\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -755,7 +794,7 @@
                   "",
                   "// Teardown: Reset all songs to unliked state",
                   "pm.sendRequest({",
-                  "    url: \"https://qa.koel.app/api/interaction/batch/unlike\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/like\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -1264,7 +1303,7 @@
                   "",
                   "// Teardown: Ensure all songs are unliked",
                   "pm.sendRequest({",
-                  "    url: \"https://qa.koel.app/api/interaction/batch/unlike\",",
+                  "    url: pm.environment.get(\"baseURL\") + \"/api/interaction/batch/unlike\",",
                   "    method: \"POST\",",
                   "    header: {",
                   "        \"Authorization\": \"Bearer \" + pm.variables.get(\"authToken\"),",
@@ -1735,23 +1774,23 @@
     },
     {
       "key": "songId1",
-      "value": "da98f9eb65971e2d76d9ec3640bab317"
+      "value": ""
     },
     {
       "key": "songId2",
-      "value": "2c51d96b101db143f4d55151101f5b3c"
+      "value": ""
     },
     {
       "key": "songId3",
-      "value": "f09ec23a3cc6b9e5ee419f2ae86a10e9"
+      "value": ""
     },
     {
       "key": "songId4",
-      "value": "e5e1966c8d77a319d35babbec96296df"
+      "value": ""
     },
     {
       "key": "invalidSongId",
-      "value": "dd98f9eb65971e2d76d9ec3640bab318"
+      "value": ""
     }
   ]
 }
